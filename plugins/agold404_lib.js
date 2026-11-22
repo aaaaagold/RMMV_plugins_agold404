@@ -895,6 +895,46 @@ window[a.name]=a;
 })(); // fenwick tree
 
 
+// binarySearch 
+(()=>{
+
+window.binarySearch_upperBound_fromLow=function binarySearch_upperBound_fromLow(low,chkIsTooLargeFunc,maxTries=1e4){
+	// chkIsTooLargeFunc=(try_val)=>bool_result;
+	const f=binarySearch_upperBound_fromLow;
+	if(!f.tbl){ f.tbl=[
+		new Map([
+			['bigint',BigInt(1),],
+			['number',Number(1),],
+		]), // 0: low type to unit
+	]; }
+	let tryCnt=maxTries-maxTries;
+	const one=f.tbl[0].get(typeof low); if(!one) return low; // not a number
+	const two=one<<one;
+	let e=one;
+	for(;;){
+		if(chkIsTooLargeFunc(e)) break;
+		if(!(++tryCnt<maxTries)) return undefined;
+		const last=e;
+		e<<=one;
+		if(e<last){
+			const two=one<<one;
+			e=(one-two)>>>two;
+			break;
+		}
+	}
+	if(e<low) return low;
+	let b=low;
+	while(b+one<e){
+		const m=(b+e)>>one;
+		if(chkIsTooLargeFunc(m)) e=m;
+		else b=m;
+	}
+	return e;
+};
+
+})(); // binarySearch 
+
+
 // extend Set
 (()=>{ const p=Set.prototype;
 p.intersect=function(set2){
@@ -1303,6 +1343,7 @@ const getPropertyValue=window.getPropertyValue=function f(obj,key,defaultVal){
 
 })(); // getProperty
 
+
 // math
 (()=>{ let k,r,t;
 
@@ -1389,6 +1430,7 @@ const pow32gf2=window.pow32gf2=(b,e,poly,revPoly)=>{
 
 })(); // math
 
+
 // safer arr.forEach and related methods
 (()=>{ let k,r,t;
 
@@ -1405,6 +1447,62 @@ addBase('immutable_map',function f(callback,thisArg){
 getP;
 
 })(); // safer arr.forEach and related methods
+
+
+// detect canvas max width,height 
+(()=>{ let k,r,t;
+
+const fillStyle='#AAAAAA';
+const target=0xFFAAAAAA|0;
+
+let c,ctx;
+const resetCanvas=()=>{
+	c=document.ce('canvas');
+	ctx=c.getContext('2d');
+	ctx.fillStyle=fillStyle;
+};
+const testCanvas=(w,h)=>{
+	c.width=w;
+	c.height=h;
+	ctx.fillStyle=fillStyle;
+	ctx.fillRect(c.width-1,c.height-1,1,1);
+	const px=ctx.getImageData(c.width-1,c.height-1,1,1).data;
+	const res=new Int32Array(px.buffer)[0];
+	if(res!==target){
+		resetCanvas();
+		return true;
+	}
+	return false;
+};
+resetCanvas();
+
+window.getCanvasMaxWidth=function f(){
+	if(!f.tbl){ f.tbl=[(newWidth)=>{
+			try{
+				return testCanvas(newWidth,1);
+			}catch(e){
+				return false;
+			}
+		}, // 0: tryFunc
+	]; }
+	return binarySearch_upperBound_fromLow(1,f.tbl[0])-1;
+}; // getCanvasMaxWidth
+
+window.getCanvasMaxHeight=function f(){
+	if(!f.tbl){ f.tbl=[
+		(newHeight)=>{
+			try{
+				return testCanvas(1,newHeight);
+			}catch(e){
+				return false;
+			}
+		}, // 0: tryFunc
+	]; }
+	return binarySearch_upperBound_fromLow(1,f.tbl[0])-1;
+} // getCanvasMaxHeight
+
+})(); // detect canvas max width,height 
+
 
 // empty
 (()=>{ let k,r,t;
@@ -1463,4 +1561,6 @@ ogg:{
 	},
 }, // ogg
 };
+const CANVAS_MAX_WIDTH  =getCanvasMaxWidth  ();
+const CANVAS_MAX_HEIGHT =getCanvasMaxHeight ();
 
