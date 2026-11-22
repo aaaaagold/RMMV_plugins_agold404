@@ -12914,6 +12914,20 @@ for(let x=keys.length;x--;) if(p[keys[x]]===pp[keys[x]]) new cfc(p).addBase(keys
 }
 
 
+// clamp canvas size
+new cfc(Bitmap.prototype).
+	addRoof('initialize',function f(w,h){
+		const args=arguments;
+		if(w>CANVAS_MAX_WIDTH  ) args[0]=CANVAS_MAX_WIDTH  ;
+		if(h>CANVAS_MAX_HEIGHT ) args[1]=CANVAS_MAX_HEIGHT ;
+		const rtv=f.ori.apply(this,arguments);
+		args[0]=w;
+		args[1]=h;
+		return rtv;
+	}).
+getP;
+
+
 })(); // final tune
 
 // ---- ---- ---- ---- new feature
