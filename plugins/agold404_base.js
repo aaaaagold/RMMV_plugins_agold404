@@ -94,7 +94,19 @@ new cfc(Decrypter).addBase('checkImgIgnore',function(url){
 	return rtv;
 },[
 c=>c.toString(16).padStart(2,'0'), // 0: map
-]);
+]).
+getP;
+
+
+new cfc(SceneManager).
+addBase('preferableRendererType',function f(){
+	{ const mode=getUrlParamVal('renderMode'); if(mode) return mode; }
+	if(getUrlParamVal('canvas')) return 'canvas';
+	if(getUrlParamVal('webgl')) return 'webgl';
+	return 'auto';
+}).
+getP;
+
 
 new cfc(Game_Variables.prototype).
 addBase('value',function f(variableId){
