@@ -12928,10 +12928,28 @@ for(let x=keys.length;x--;) if(p[keys[x]]===pp[keys[x]]) new cfc(p).addBase(keys
 
 // clamp canvas size
 new cfc(Bitmap.prototype).
+	addBase('getCanvasMaxWidth',function(){
+		let rtv=CANVAS_MAX_WIDTH;
+		
+		const gl=Graphics._renderer.gl;
+		if(gl) rtv=useDefaultIfIsNaN(Math.min(rtv,gl.getParameter(gl.MAX_TEXTURE_SIZE)),rtv);
+		
+		return rtv;
+	}).
+	addBase('getCanvasMaxHeight',function(){
+		let rtv=CANVAS_MAX_HEIGHT;
+		
+		const gl=Graphics._renderer.gl;
+		if(gl) rtv=useDefaultIfIsNaN(Math.min(rtv,gl.getParameter(gl.MAX_TEXTURE_SIZE)),rtv);
+		
+		return rtv;
+	}).
 	addRoof('initialize',function f(w,h){
 		const args=arguments;
-		if(w>CANVAS_MAX_WIDTH  ) args[0]=CANVAS_MAX_WIDTH  ;
-		if(h>CANVAS_MAX_HEIGHT ) args[1]=CANVAS_MAX_HEIGHT ;
+		const maxW=this.getCanvasMaxWidth();
+		const maxH=this.getCanvasMaxHeight();
+		if(w>maxW) args[0]=maxW;
+		if(h>maxH) args[1]=maxH;
 		const rtv=f.ori.apply(this,arguments);
 		args[0]=w;
 		args[1]=h;
