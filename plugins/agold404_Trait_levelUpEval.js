@@ -72,26 +72,7 @@ add('modTrait1',function f(dataobj,i,arr){
 	return rtv;
 }).
 addBase('levelUpEval_evalSetting',function f(dataobj,i,arr){
-	const meta=dataobj&&dataobj.meta; if(!meta) return;
-	const traits=dataobj.traits||(dataobj.traits=[]);
-	
-	for(let arr=f.tbl[3],x=arr.length;x--;){
-		const dataCode=arr[x][2];
-		const immInfo=arr[x][3];
-		const xmlMark=arr[x]._xmlMark;
-		if(xmlMark){
-			const codes=window.getXmlLikeStyleContent(dataobj.note,xmlMark);
-			for(let ci=0,cs=codes.length,tmp;ci<cs;++ci){
-				const lines=codes[ci];
-				const trait={code:dataCode,dataId:0,value:lines.join('\n'),};
-				if(trait.value.replace(f.tbl[4],'')) traits.push(trait);
-			}
-			continue;
-		}
-		const noteKey=arr[x][0];
-	}
-	
-	return;
+	window.traitEval_evalSetting.bind(this,f.tbl).apply(this,arguments);
 },t).
 getP;
 

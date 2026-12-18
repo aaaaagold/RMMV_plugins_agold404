@@ -26,6 +26,30 @@ window._isTest=getUrlParamVal('test')||Utils.isOptionValid('test')||Utils.isOpti
 window.isTest=()=>window._isTest;
 
 
+window.traitEval_evalSetting=function f(tbl,dataobj,i,arr){
+	const meta=dataobj&&dataobj.meta; if(!meta) return;
+	const traits=dataobj.traits||(dataobj.traits=[]);
+	
+	for(let arr=tbl[3],x=arr.length;x--;){
+		const dataCode=arr[x][2];
+		const immInfo=arr[x][3];
+		const xmlMark=arr[x]._xmlMark;
+		if(xmlMark){
+			const codes=window.getXmlLikeStyleContent(dataobj.note,xmlMark);
+			for(let ci=0,cs=codes.length,tmp;ci<cs;++ci){
+				const lines=codes[ci];
+				const trait={code:dataCode,dataId:0,value:lines.join('\n'),};
+				if(trait.value.replace(tbl[4],'')) traits.push(trait);
+			}
+			continue;
+		}
+		const noteKey=arr[x][0];
+	}
+	
+	return;
+};
+
+
 { const a=function ScreenshotsManager(){
 	throw new Error('This is a static class');
 };
