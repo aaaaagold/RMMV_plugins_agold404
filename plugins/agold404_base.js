@@ -12952,26 +12952,26 @@ for(let x=keys.length;x--;) if(p[keys[x]]===pp[keys[x]]) new cfc(p).addBase(keys
 
 // clamp canvas size
 new cfc(Bitmap.prototype).
-	addBase('getCanvasMaxWidth',function(){
+	addBase('getCanvasMaxWidth',function(opt){
 		let rtv=CANVAS_MAX_WIDTH;
 		
 		const gl=Graphics._renderer.gl;
-		if(gl) rtv=useDefaultIfIsNaN(Math.min(rtv,gl.getParameter(gl.MAX_TEXTURE_SIZE)),rtv);
+		if(gl&&(!opt||!opt.byPassTextureSizeLimit)) rtv=useDefaultIfIsNaN(Math.min(rtv,gl.getParameter(gl.MAX_TEXTURE_SIZE)),rtv);
 		
 		return rtv;
 	}).
-	addBase('getCanvasMaxHeight',function(){
+	addBase('getCanvasMaxHeight',function(opt){
 		let rtv=CANVAS_MAX_HEIGHT;
 		
 		const gl=Graphics._renderer.gl;
-		if(gl) rtv=useDefaultIfIsNaN(Math.min(rtv,gl.getParameter(gl.MAX_TEXTURE_SIZE)),rtv);
+		if(gl&&(!opt||!opt.byPassTextureSizeLimit)) rtv=useDefaultIfIsNaN(Math.min(rtv,gl.getParameter(gl.MAX_TEXTURE_SIZE)),rtv);
 		
 		return rtv;
 	}).
-	addRoof('initialize',function f(w,h){
+	addRoof('initialize',function f(w,h,opt){
 		const args=arguments;
-		const maxW=this.getCanvasMaxWidth();
-		const maxH=this.getCanvasMaxHeight();
+		const maxW=this.getCanvasMaxWidth(opt);
+		const maxH=this.getCanvasMaxHeight(opt);
 		if(w>maxW) args[0]=maxW;
 		if(h>maxH) args[1]=maxH;
 		const rtv=f.ori.apply(this,arguments);
@@ -12979,6 +12979,13 @@ new cfc(Bitmap.prototype).
 		args[1]=h;
 		return rtv;
 	}).
+getP;
+
+new cfc(Window_Base.prototype).
+addBase('createContents',function(opt){
+	this.contents=new Bitmap(this.contentsWidth(opt),this.contentsHeight(opt),opt);
+	this.resetFontSettings(opt);
+}).
 getP;
 
 
