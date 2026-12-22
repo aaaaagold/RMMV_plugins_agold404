@@ -12747,6 +12747,87 @@ getP;
 }
 
 
+new cfc(Window_ScrollText.prototype).
+addBase('_recreateScrollTextSubSprites',function f(){
+	if(!Graphics.isWebGL()) return;
+	const gl=Graphics._renderer.gl; if(!gl) return;
+	if(!this._subSpritesRoot) this.addChild(this._subSpritesRoot=new Sprite());
+	const tmpbmp=f.tbl[0]||(f.tbl[0]=new Bitmap(1,1));
+	const mw=tmpbmp.getCanvasMaxWidth  ();
+	const mh=tmpbmp.getCanvasMaxHeight ();
+	const src=this.contents.canvas;
+	const dw=Math.min(mw,src.width  );
+	const dh=Math.min(mh,src.height );
+	const cv=this._subSpritesRoot.children;
+	let idx=0;
+	for(let xs=~~((src.width+mw-1)/mw),ys=~~((src.height+mh-1)/mh),y=0;y<ys;++y){
+		for(let x=0;x<xs;++x){
+			let sp=cv[idx++];
+			if(!sp) this._subSpritesRoot.addChild(sp=new Sprite());
+			sp.bitmap=new Bitmap(dw,dh);
+			sp.bitmap.context.drawImage(src,x*dw,y*dh,dw,dh,0,0,dw,dh);
+			sp.visible=true;
+			sp.anchor.set(0,0);
+			sp.position.set(0,0);
+			sp._ofstX=x*dw;
+			sp._ofstY=y*dh;
+		}
+	}
+	for(let xs=cv.length;idx<xs;++idx) cv[idx].visible=false;
+	this._subSpritesRoot._refBmp=this.contents; // this._windowContentsSprite.bitmap;
+	this.contents=null;
+},[
+undefined, // 0: tmpbmp to get canvas max size
+]).
+addBase('_syncScrollTextSubSprites',function f(){
+	const dst=this._subSpritesRoot; if(!dst) return;
+	const ref=this._windowContentsSprite;
+	dst.position.set(ref.x,ref.y);
+	const frm=ref._frame;
+	//dst.setFrame(ref._frame.x,ref._frame.y,ref._frame.width,ref._frame.height);
+	const X0=frm.x;
+	const Y0=frm.y;
+	const W0=frm.width;
+	const H0=frm.height;
+	const X1=X0+frm.width;
+	const Y1=Y0+frm.height;
+	for(let idx=0,arr=dst.children,sz=arr.length;idx<sz;++idx){
+		if(!arr[idx].visible) break; // rests are invisible
+		const sp=arr[idx];
+		sp.setFrame(
+			X0-sp._ofstX,
+			Y0-sp._ofstY,
+			W0,
+			H0,
+		);
+	}
+}).
+add('update',function f(){
+	const rtv=f.ori.apply(this,arguments);
+	this._syncScrollTextSubSprites();
+	return rtv;
+}).
+addBase('updateMessage',function f(){
+	const bmp=this.contents||this._subSpritesRoot&&this._subSpritesRoot._refBmp;
+	this.origin.y+=this.scrollSpeed();
+	if(this.origin.y>=bmp.height){
+		this.terminateMessage();
+	}
+}).
+addBase('refresh',function(){
+	const textState=({index:0,});
+	textState.text=this.convertEscapeCharacters(this._text);
+	this._allTextHeight=1;
+	this.createContents();
+	this._allTextHeight=this.calcTextHeight(textState,true);
+	this.createContents({byPassTextureSizeLimit:true,});
+	this.origin.y=-this.height;
+	this.drawTextEx(this._text,this.textPadding(),1);
+	this._recreateScrollTextSubSprites();
+}).
+getP;
+
+
 new cfc(Bitmap.prototype).
 addBase('drawText',function f(text,x,y,maxWidth,lineHeight,align,opt){
 	// rewrite: the actual line height is about 1.25x fontsize. draw @ y = 1x fontsize.
